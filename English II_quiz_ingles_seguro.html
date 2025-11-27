@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz de Inglés - Plataforma Segura</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    body {
+      user-select: none; /* selección deshabilitada, el copiado se bloquea también por JS */
+    }
+
+    .app-container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 15px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0 0 10px;
+      line-height: 1.5;
+    }
+
+    .subtitle {
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.05s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .cheat-message {
+      margin-top: 10px;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .stats span strong {
+      color: #111827;
+    }
+
+    .progress-container {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    #progress-bar {
+      height: 18px;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+      position: relative;
+      transition: width 0.25s ease-out;
+    }
+
+    #progress-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      color: #f9fafb;
+      white-space: nowrap;
+    }
+
+    .quiz-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .question-area {
+      flex: 2;
+    }
+
+    .reading-area {
+      flex: 1.4;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #374151;
+      max-height: 380px;
+      overflow: auto;
+      user-select: text; /* se puede seleccionar para leer, pero el copiado se bloquea por JS */
+    }
+
+    .reading-area h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .reading-area p {
+      margin-bottom: 8px;
+    }
+
+    @media (min-width: 900px) {
+      .quiz-layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .category-label {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #111827;
+    }
+
+    .options-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .options-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 10px 12px;
+      text-align: left;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.3;
+      transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.05s ease, border-color 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      box-shadow: 0 3px 8px rgba(148, 163, 184, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .option-btn.chosen-correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .option-btn.chosen-incorrect {
+      background: #fee2e2;
+      border-color: #b91c1c;
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .feedback.correct {
+      color: #15803d;
+    }
+
+    .feedback.incorrect {
+      color: #b91c1c;
+    }
+
+    .result-grade {
+      font-size: 40px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+
+    .result-summary {
+      font-size: 15px;
+      color: #111827;
+      margin-bottom: 18px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- PANTALLA DE INICIO -->
+    <div id="start-screen" class="card">
+      <h1 class="center">Evaluación segura de Inglés</h1>
+      <p class="subtitle center">
+        Past Simple – Verbos regulares – Future (will / be going to) – Past Continuous – Reading (scanning)
+      </p>
+      <p>
+        Esta plataforma selecciona <strong>20 preguntas al azar</strong> de un banco de 50. Al finalizar, obtendrás una
+        nota de <strong>0.0 a 5.0</strong>, junto con el número de respuestas correctas e incorrectas.
+      </p>
+      <p>
+        Por seguridad, durante el examen se bloquean atajos de teclado habituales, el copiado de texto y el clic derecho.
+        Si se detecta cambio de pestaña/ventana, minimización o intentos de abrir otras herramientas, el examen se
+        bloqueará y deberás volver a empezar.
+      </p>
+      <div class="center" style="margin-top: 18px; margin-bottom: 6px;">
+        <button id="start-btn" class="btn btn-primary">Comenzar examen</button>
+      </div>
+      <div id="cheat-message" class="cheat-message center"></div>
+    </div>
+
+    <!-- PANTALLA DE QUIZ -->
+    <div id="quiz-screen" class="card hidden">
+      <h1>Examen en curso</h1>
+      <p class="subtitle">
+        Responde con calma. Cada pregunta se califica en el momento. No cierres ni cambies de pestaña mientras estás en el examen.
+      </p>
+
+      <div class="status-row">
+        <div class="stats">
+          <span>Correctas: <strong id="correct-count">0</strong></span>
+          <span>Incorrectas: <strong id="incorrect-count">0</strong></span>
+          <span>Pregunta: <strong id="question-number">0</strong>/<strong id="total-questions">20</strong></span>
+        </div>
+      </div>
+
+      <div class="progress-container" aria-hidden="false">
+        <div id="progress-bar">
+          <span id="progress-label">0/20 · ✅ 0 · ❌ 0</span>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- Área de preguntas -->
+        <div class="question-area">
+          <div id="category-label" class="category-label"></div>
+          <div id="question-text" class="question-text"></div>
+          <div id="options-container" class="options-container"></div>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+          <button id="next-btn" class="btn btn-primary hidden" disabled>Siguiente pregunta</button>
+        </div>
+
+        <!-- Texto de lectura SOLO para Reading & Scanning -->
+        <aside id="reading-area" class="reading-area hidden">
+          <h3>Texto de lectura (Preguntas 41–50)</h3>
+          <p><strong>My fashion blog – 17-year-old Jayden Spahn talks about her love of fashion</strong></p>
+          <p>
+            <strong>Párrafo 1</strong><br />
+            I've loved clothes since I was about five. Each morning, I spend time thinking about what to wear.
+            My mum gets angry sometimes and tells me to hurry up, but I don't think it's something you can decide
+            quickly. It's far too important.
+          </p>
+          <p>
+            <strong>Párrafo 2</strong><br />
+            Last year, after reading a fashion blog by Rachel, a 19-year-old student, I decided to start one myself.
+            Almost immediately, I posted my first blog. I was really pleased when friends said they loved it – they
+            especially liked the video I made called <em>A world of fashion</em>.
+          </p>
+          <p>
+            <strong>Párrafo 3</strong><br />
+            I post something new each day. I keep a fashion diary, where I describe what I'm wearing, and every week I
+            also post a photo of myself in my favourite clothes. Most people say they like the photos. But, for me, the
+            best part is getting messages from fans.
+          </p>
+          <p>
+            <strong>Párrafo 4</strong><br />
+            My parents think it's good for me to have a hobby, and I still do all my homework, so they're happy for me
+            to do the blog. The only thing they tell me is to be careful about what I read online. They tell me not to
+            worry if people post things that I don't agree with.
+          </p>
+          <p>
+            <strong>Párrafo 5</strong><br />
+            I'm not really interested in becoming a fashion model – I think I might get bored with someone taking my
+            photograph every day! Maybe, when I'm older, I'll start my own clothes company, but before that I'm going
+            to do a fashion course at college. I'm already trying to choose the best one!
+          </p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <div id="result-screen" class="card hidden">
+      <h1 class="center">Resultados del examen</h1>
+      <div class="center">
+        <div class="result-grade" id="final-score">0.0</div>
+        <div class="result-label">Nota final (escala 0.0 – 5.0)</div>
+      </div>
+      <p id="final-summary" class="result-summary center"></p>
+      <div class="result-actions">
+        <button id="restart-btn" class="btn btn-primary">Reintentar con nuevas preguntas</button>
+        <button id="home-btn" class="btn btn-secondary">Volver a la página de inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Banco completo de 50 preguntas
+      const allQuestions = [
+        // A. Past Simple (1–15)
+        {
+          id: 1,
+          category: "Past Simple",
+          text: "Yesterday I ___ my homework in the library. (do)",
+          options: ["does", "did", "do", "doing"],
+          correctIndex: 1
+        },
+        {
+          id: 2,
+          category: "Past Simple",
+          text: "We ___ to the cinema last Saturday. (go)",
+          options: ["go", "going", "went", "goes"],
+          correctIndex: 2
+        },
+        {
+          id: 3,
+          category: "Past Simple",
+          text: "My sister ___ a new bike last weekend. (buy)",
+          options: ["bought", "buy", "buys", "buying"],
+          correctIndex: 0
+        },
+        {
+          id: 4,
+          category: "Past Simple",
+          text: "They ___ late for school this morning. (be)",
+          options: ["am", "is", "was", "were"],
+          correctIndex: 3
+        },
+        {
+          id: 5,
+          category: "Past Simple",
+          text: "I ___ sick, so I stayed at home. (feel)",
+          options: ["feels", "felt", "feel", "feeling"],
+          correctIndex: 1
+        },
+        {
+          id: 6,
+          category: "Past Simple",
+          text: "Tom ___ his keys and couldn’t open the door. (lose)",
+          options: ["loses", "losing", "lost", "lose"],
+          correctIndex: 2
+        },
+        {
+          id: 7,
+          category: "Past Simple",
+          text: "We ___ English for two hours yesterday. (study)",
+          options: ["studies", "study", "studying", "studied"],
+          correctIndex: 3
+        },
+        {
+          id: 8,
+          category: "Past Simple",
+          text: "My friends ___ a big party last night. (have)",
+          options: ["had", "has", "having", "have"],
+          correctIndex: 0
+        },
+        {
+          id: 9,
+          category: "Past Simple",
+          text: "The movie ___ at eight o’clock. (start)",
+          options: ["starts", "started", "starting", "start"],
+          correctIndex: 1
+        },
+        {
+          id: 10,
+          category: "Past Simple",
+          text: "I ___ my grandparents last Sunday. (visit)",
+          options: ["visits", "visiting", "visited", "visit"],
+          correctIndex: 2
+        },
+        {
+          id: 11,
+          category: "Past Simple",
+          text: "She ___ TV after dinner. (watch)",
+          options: ["watches", "watch", "watching", "watched"],
+          correctIndex: 3
+        },
+        {
+          id: 12,
+          category: "Past Simple",
+          text: "We ___ the exam and then went home. (finish)",
+          options: ["finished", "finishes", "finishing", "finish"],
+          correctIndex: 0
+        },
+        {
+          id: 13,
+          category: "Past Simple",
+          text: "He ___ his room and then played games. (clean)",
+          options: ["cleans", "cleaned", "cleaning", "clean"],
+          correctIndex: 1
+        },
+        {
+          id: 14,
+          category: "Past Simple",
+          text: "They ___ football in the park in the afternoon. (play)",
+          options: ["plays", "playing", "played", "play"],
+          correctIndex: 2
+        },
+        {
+          id: 15,
+          category: "Past Simple",
+          text: "I ___ very tired after the trip. (be)",
+          options: ["am", "is", "were", "was"],
+          correctIndex: 3
+        },
+
+        // B. Rules for Regular Verbs (16–25)
+        {
+          id: 16,
+          category: "Regular Verbs",
+          text: 'Choose the correct past form of "dance".',
+          options: ["dancet", "dancied", "danced", "dancede"],
+          correctIndex: 2
+        },
+        {
+          id: 17,
+          category: "Regular Verbs",
+          text: 'Choose the correct past form of "stop".',
+          options: ["stoped", "stopping", "stopped", "stop"],
+          correctIndex: 2
+        },
+        {
+          id: 18,
+          category: "Regular Verbs",
+          text: 'Choose the correct past form of "carry".',
+          options: ["carryed", "carried", "carrid", "carry"],
+          correctIndex: 1
+        },
+        {
+          id: 19,
+          category: "Regular Verbs",
+          text: "Which sentence is correct?",
+          options: [
+            "Yesterday I liket the film.",
+            "Yesterday I liked the film.",
+            "Yesterday I likeed the film.",
+            "Yesterday I like the film."
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 20,
+          category: "Regular Verbs",
+          text: 'Choose the correct past form of "live".',
+          options: ["liveed", "lived", "livved", "live"],
+          correctIndex: 1
+        },
+        {
+          id: 21,
+          category: "Regular Verbs",
+          text: 'What is the correct rule for the verb "study" in the past simple?',
+          options: [
+            "We add only -ed → studys.",
+            "We change y to i and add -ed → studied.",
+            "We delete y and add -ing.",
+            "We don’t change the verb."
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 22,
+          category: "Regular Verbs",
+          text: 'Choose the correct past form of "plan".',
+          options: ["planen", "planning", "planed", "planned"],
+          correctIndex: 3
+        },
+        {
+          id: 23,
+          category: "Regular Verbs",
+          text: "Choose the correct sentence.",
+          options: [
+            "We watchted a video in class.",
+            "We watched a video in class.",
+            "We watch a video in class yesterday.",
+            "We watchs a video in class."
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 24,
+          category: "Regular Verbs",
+          text: "To make the past simple of most regular verbs, we:",
+          options: ["add -s", "add -ing", "add -ed", "change the first letter"],
+          correctIndex: 2
+        },
+        {
+          id: 25,
+          category: "Regular Verbs",
+          text: "Which verb changes -y to -ied in the past simple?",
+          options: ["play", "stay", "enjoy", "hurry"],
+          correctIndex: 3
+        },
+
+        // C. Future: will vs be going to (26–35)
+        {
+          id: 26,
+          category: "Future: will / going to",
+          text: "Look at the clouds! It ___ rain soon.",
+          options: ["will", "is going to", "going to", "will be"],
+          correctIndex: 1
+        },
+        {
+          id: 27,
+          category: "Future: will / going to",
+          text: "I think our team ___ win the match.",
+          options: ["is going to", "is going to winning", "will", "going to win"],
+          correctIndex: 2
+        },
+        {
+          id: 28,
+          category: "Future: will / going to",
+          text: "We bought the tickets yesterday. We ___ travel to London next week.",
+          options: ["are going to", "will", "going to", "will to"],
+          correctIndex: 0
+        },
+        {
+          id: 29,
+          category: "Future: will / going to",
+          text: '"I’m thirsty." – "I ___ get you some water."',
+          options: ["am going to", "am get", "will", "going to"],
+          correctIndex: 2
+        },
+        {
+          id: 30,
+          category: "Future: will / going to",
+          text: "She has already decided. She ___ be a doctor.",
+          options: ["is going to", "will", "going to be", "is being"],
+          correctIndex: 0
+        },
+        {
+          id: 31,
+          category: "Future: will / going to",
+          text: "We ___ have a party on Saturday. Everything is ready.",
+          options: ["will", "are going to", "going to", "will going to"],
+          correctIndex: 1
+        },
+        {
+          id: 32,
+          category: "Future: will / going to",
+          text: "Do you think it ___ snow tomorrow?",
+          options: ["is going to", "will", "going to", "is snow"],
+          correctIndex: 1
+        },
+        {
+          id: 33,
+          category: "Future: will / going to",
+          text: "I’m sure you ___ pass the exam.",
+          options: ["are going to", "will", "going to", "are passing"],
+          correctIndex: 1
+        },
+        {
+          id: 34,
+          category: "Future: will / going to",
+          text: "Look at that boy on the bike! He ___ fall.",
+          options: ["will", "is going to", "going to", "will be"],
+          correctIndex: 1
+        },
+        {
+          id: 35,
+          category: "Future: will / going to",
+          text: "They saved a lot of money. They ___ buy a new car next month.",
+          options: ["are going to", "will to", "going to", "will be"],
+          correctIndex: 0
+        },
+
+        // D. Past Continuous (36–40)
+        {
+          id: 36,
+          category: "Past Continuous",
+          text: "Yesterday at 8 p.m., I ___ TV. (watch)",
+          options: ["watched", "was watching", "were watching", "am watching"],
+          correctIndex: 1
+        },
+        {
+          id: 37,
+          category: "Past Continuous",
+          text: "They ___ football when it started to rain.",
+          options: ["played", "were playing", "was playing", "are playing"],
+          correctIndex: 1
+        },
+        {
+          id: 38,
+          category: "Past Continuous",
+          text: "My mum ___ dinner while my dad was washing the car.",
+          options: ["was cooking", "were cooking", "cooked", "cooking"],
+          correctIndex: 0
+        },
+        {
+          id: 39,
+          category: "Past Continuous",
+          text: "We ___ in the park when we saw our teacher.",
+          options: ["was walking", "walked", "were walking", "are walking"],
+          correctIndex: 2
+        },
+        {
+          id: 40,
+          category: "Past Continuous",
+          text: "What ___ you ___ at 10 last night? (do)",
+          options: ["was / doing", "were / doing", "did / do", "are / doing"],
+          correctIndex: 1
+        },
+
+        // E. Reading & Scanning (41–50)
+        {
+          id: 41,
+          category: "Reading & Scanning",
+          text: "How old is Jayden?",
+          options: ["15", "17", "18", "19"],
+          correctIndex: 1
+        },
+        {
+          id: 42,
+          category: "Reading & Scanning",
+          text: "She has loved clothes since she was about ___.",
+          options: ["three", "five", "ten", "twelve"],
+          correctIndex: 1
+        },
+        {
+          id: 43,
+          category: "Reading & Scanning",
+          text: "Who is Rachel?",
+          options: [
+            "Jayden’s sister",
+            "a 19-year-old student with a fashion blog",
+            "Jayden’s teacher",
+            "a famous model"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 44,
+          category: "Reading & Scanning",
+          text: "What is the name of Jayden’s video?",
+          options: ["My fashion life", "A world of fashion", "Clothes every day", "Fashion and friends"],
+          correctIndex: 1
+        },
+        {
+          id: 45,
+          category: "Reading & Scanning",
+          text: "How often does Jayden post something new?",
+          options: ["once a week", "every month", "each day", "twice a year"],
+          correctIndex: 2
+        },
+        {
+          id: 46,
+          category: "Reading & Scanning",
+          text: "What does she post every week?",
+          options: [
+            "a new song",
+            "a photo of herself in her favourite clothes",
+            "a video about school",
+            "a picture of her friends"
+          ],
+          correctIndex: 1
+        },
+        {
+          id: 47,
+          category: "Reading & Scanning",
+          text: "What is the best part of the blog for Jayden?",
+          options: ["taking photos", "buying new clothes", "making videos", "getting messages from fans"],
+          correctIndex: 3
+        },
+        {
+          id: 48,
+          category: "Reading & Scanning",
+          text: "What do her parents tell her when people post things she doesn’t agree with?",
+          options: [
+            "to stop the blog",
+            "to answer all the messages",
+            "not to worry about it",
+            "to turn off the computer"
+          ],
+          correctIndex: 2
+        },
+        {
+          id: 49,
+          category: "Reading & Scanning",
+          text: "Which job is Jayden not really interested in?",
+          options: ["fashion designer", "fashion model", "blogger", "teacher"],
+          correctIndex: 1
+        },
+        {
+          id: 50,
+          category: "Reading & Scanning",
+          text: "What is Jayden going to do before starting her own clothes company?",
+          options: ["work in a shop", "travel to another country", "do a fashion course at college", "study music"],
+          correctIndex: 2
+        }
+      ];
+
+      // Estado del examen
+      let selectedQuestions = [];
+      const totalToAsk = 20;
+      let currentQuestionIndex = 0;
+      let correctAnswers = 0;
+      let incorrectAnswers = 0;
+      let examActive = false;
+
+      // Referencias al DOM
+      let startScreen,
+        quizScreen,
+        resultScreen,
+        categoryLabelEl,
+        questionTextEl,
+        optionsContainerEl,
+        feedbackEl,
+        nextBtn,
+        progressBarEl,
+        progressLabelEl,
+        correctCountEl,
+        incorrectCountEl,
+        questionNumberEl,
+        totalQuestionsEl,
+        finalScoreEl,
+        finalSummaryEl,
+        cheatMessageEl,
+        readingAreaEl;
+
+      function init() {
+        startScreen = document.getElementById("start-screen");
+        quizScreen = document.getElementById("quiz-screen");
+        resultScreen = document.getElementById("result-screen");
+
+        categoryLabelEl = document.getElementById("category-label");
+        questionTextEl = document.getElementById("question-text");
+        optionsContainerEl = document.getElementById("options-container");
+        feedbackEl = document.getElementById("feedback");
+        nextBtn = document.getElementById("next-btn");
+
+        progressBarEl = document.getElementById("progress-bar");
+        progressLabelEl = document.getElementById("progress-label");
+
+        correctCountEl = document.getElementById("correct-count");
+        incorrectCountEl = document.getElementById("incorrect-count");
+        questionNumberEl = document.getElementById("question-number");
+        totalQuestionsEl = document.getElementById("total-questions");
+
+        finalScoreEl = document.getElementById("final-score");
+        finalSummaryEl = document.getElementById("final-summary");
+        cheatMessageEl = document.getElementById("cheat-message");
+        readingAreaEl = document.getElementById("reading-area");
+
+        document.getElementById("start-btn").addEventListener("click", startExam);
+        document.getElementById("restart-btn").addEventListener("click", startExam);
+        document.getElementById("home-btn").addEventListener("click", function () {
+          showScreen("start");
+        });
+        nextBtn.addEventListener("click", goToNextQuestion);
+
+        totalQuestionsEl.textContent = String(totalToAsk);
+
+        updateStats();
+        updateProgress();
+      }
+
+      function showScreen(which) {
+        startScreen.classList.toggle("hidden", which !== "start");
+        quizScreen.classList.toggle("hidden", which !== "quiz");
+        resultScreen.classList.toggle("hidden", which !== "result");
+      }
+
+      function resetExamState() {
+        selectedQuestions = [];
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        incorrectAnswers = 0;
+        examActive = false;
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback";
+        feedbackEl.dataset.answered = "false";
+        updateStats();
+        updateProgress();
+        // Siempre ocultamos el texto de lectura al reiniciar
+        if (readingAreaEl) readingAreaEl.classList.add("hidden");
+      }
+
+      function getRandomQuestions(num) {
+        const indices = [];
+        for (let i = 0; i < allQuestions.length; i++) {
+          indices.push(i);
+        }
+        for (let j = indices.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * (j + 1));
+          const temp = indices[j];
+          indices[j] = indices[k];
+          indices[k] = temp;
+        }
+        const selected = indices.slice(0, num);
+        const result = [];
+        for (let m = 0; m < selected.length; m++) {
+          result.push(allQuestions[selected[m]]);
+        }
+        return result;
+      }
+
+      function startExam() {
+        cheatMessageEl.textContent = "";
+        resetExamState();
+        selectedQuestions = getRandomQuestions(totalToAsk);
+        examActive = true;
+        showScreen("quiz");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = selectedQuestions[currentQuestionIndex];
+        if (!q) return;
+
+        categoryLabelEl.textContent = q.category;
+        questionNumberEl.textContent = String(currentQuestionIndex + 1);
+        questionTextEl.textContent = (currentQuestionIndex + 1) + ". " + q.text;
+
+        optionsContainerEl.innerHTML = "";
+        feedbackEl.textContent = "";
+        feedbackEl.className = "feedback";
+        feedbackEl.dataset.answered = "false";
+
+        // Mostrar u ocultar el texto de lectura según la categoría
+        if (readingAreaEl) {
+          if (q.category === "Reading & Scanning") {
+            readingAreaEl.classList.remove("hidden");
+          } else {
+            readingAreaEl.classList.add("hidden");
+          }
+        }
+
+        for (let i = 0; i < q.options.length; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = String.fromCharCode(65 + i) + ") " + q.options[i];
+          btn.dataset.index = String(i);
+          btn.addEventListener("click", function () {
+            handleAnswer(i);
+          });
+          optionsContainerEl.appendChild(btn);
+        }
+
+        nextBtn.disabled = true;
+        nextBtn.classList.add("hidden");
+        nextBtn.textContent =
+          currentQuestionIndex + 1 === totalToAsk ? "Ver resultados" : "Siguiente pregunta";
+
+        updateProgress();
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (!examActive) return;
+        if (feedbackEl.dataset.answered === "true") return;
+
+        const q = selectedQuestions[currentQuestionIndex];
+        if (!q) return;
+
+        const isCorrect = selectedIndex === q.correctIndex;
+
+        if (isCorrect) {
+          correctAnswers++;
+          feedbackEl.textContent = "✅ Correcto";
+          feedbackEl.classList.add("correct");
+        } else {
+          incorrectAnswers++;
+          feedbackEl.textContent = "❌ Incorrecto";
+          feedbackEl.classList.add("incorrect");
+        }
+
+        feedbackEl.dataset.answered = "true";
+
+        const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+        buttons.forEach(function (btn) {
+          btn.disabled = true;
+          const idx = Number(btn.dataset.index);
+          if (idx === selectedIndex) {
+            btn.classList.add(isCorrect ? "chosen-correct" : "chosen-incorrect");
+          }
+        });
+
+        updateStats();
+        updateProgress();
+
+        nextBtn.disabled = false;
+        nextBtn.classList.remove("hidden");
+      }
+
+      function goToNextQuestion() {
+        if (!examActive) return;
+
+        if (currentQuestionIndex + 1 >= totalToAsk) {
+          finishExam();
+          return;
+        }
+
+        currentQuestionIndex++;
+        renderQuestion();
+      }
+
+      function finishExam() {
+        examActive = false;
+        const grade = (correctAnswers / totalToAsk) * 5;
+        const gradeRounded = grade.toFixed(1);
+
+        finalScoreEl.textContent = gradeRounded;
+        finalSummaryEl.textContent =
+          "Respondiste correctamente " +
+          correctAnswers +
+          " de " +
+          totalToAsk +
+          " preguntas. Incorrectas: " +
+          incorrectAnswers +
+          ".";
+
+        showScreen("result");
+      }
+
+      function updateStats() {
+        correctCountEl.textContent = String(correctAnswers);
+        incorrectCountEl.textContent = String(incorrectAnswers);
+      }
+
+      function updateProgress() {
+        const answered = correctAnswers + incorrectAnswers;
+        const percent = (answered / totalToAsk) * 100;
+        progressBarEl.style.width = percent + "%";
+        progressLabelEl.textContent =
+          answered +
+          "/" +
+          totalToAsk +
+          " · ✅ " +
+          correctAnswers +
+          " · ❌ " +
+          incorrectAnswers;
+      }
+
+      // Manejo de "trampas" / seguridad
+      function handleCheat(reason) {
+        if (!examActive) return;
+        examActive = false;
+        resetExamState();
+        showScreen("start");
+        cheatMessageEl.textContent =
+          "⚠️ Examen bloqueado por seguridad: " +
+          reason +
+          " Vuelve a iniciar el examen para intentarlo de nuevo.";
+      }
+
+      function initSecurity() {
+        // Cambio de visibilidad (pestaña/ventana/minimizar)
+        document.addEventListener("visibilitychange", function () {
+          if (examActive && document.hidden) {
+            handleCheat("se detectó un cambio de pestaña o minimización.");
+          }
+        });
+
+        // Pérdida de foco de la ventana (posible cambio de programa)
+        window.addEventListener("blur", function () {
+          if (examActive) {
+            handleCheat("se detectó un cambio de ventana o aplicación.");
+          }
+        });
+
+        // Bloqueo de atajos clásicos
+        document.addEventListener("keydown", function (e) {
+          if (!examActive) return;
+
+          const key = e.key ? e.key.toLowerCase() : "";
+
+          if (key === "printscreen") {
+            e.preventDefault();
+            handleCheat("se intentó realizar una captura de pantalla.");
+            return;
+          }
+
+          if (key === "f12") {
+            e.preventDefault();
+            handleCheat("se intentó abrir herramientas del navegador.");
+            return;
+          }
+
+          if (e.ctrlKey && ["u", "s", "p", "c"].indexOf(key) !== -1) {
+            e.preventDefault();
+            if (key === "c") {
+              handleCheat("se intentó copiar contenido del examen.");
+            } else {
+              handleCheat("se intentó usar un atajo no permitido.");
+            }
+            return;
+          }
+
+          if (e.ctrlKey && e.shiftKey && ["i", "j", "c", "k"].indexOf(key) !== -1) {
+            e.preventDefault();
+            handleCheat("se intentó usar herramientas avanzadas del navegador.");
+            return;
+          }
+        });
+
+        // Bloqueo de clic derecho
+        document.addEventListener("contextmenu", function (e) {
+          if (examActive) {
+            e.preventDefault();
+          }
+        });
+
+        // Bloqueo de copiado / pegado
+        ["copy", "cut", "paste"].forEach(function (evt) {
+          document.addEventListener(evt, function (e) {
+            if (examActive) {
+              e.preventDefault();
+            }
+          });
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        init();
+        initSecurity();
+      });
+    })();
+  </script>
+</body>
+</html>
